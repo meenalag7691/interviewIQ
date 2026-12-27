@@ -15,7 +15,16 @@ function Auth({ isModel = false }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
+  const [authError, setAuthError] = React.useState("");
+
   const handleGoogleAuth = async () => {
+    setAuthError("");
+    if (!auth || !provider) {
+      setAuthError(
+        "Google Sign-In is being configured. Please check back shortly.",
+      );
+      return;
+    }
     try {
       const response = await signInWithPopup(auth, provider);
       const user = response.user;
@@ -35,6 +44,7 @@ function Auth({ isModel = false }) {
       // Don't log if user simply closed the popup
       if (error.code !== "auth/popup-closed-by-user") {
         console.log(error);
+        setAuthError("Sign-in failed. Please try again.");
       }
       dispatch(setUserData(null));
     }
@@ -85,6 +95,10 @@ function Auth({ isModel = false }) {
           <FcGoogle size={20} />
           Continue with Google
         </motion.button>
+
+        {authError && (
+          <p className="mt-4 text-center text-sm text-red-600">{authError}</p>
+        )}
       </motion.div>
     </div>
   );

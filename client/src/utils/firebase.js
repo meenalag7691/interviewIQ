@@ -1,22 +1,26 @@
-
 import { initializeApp } from "firebase/app";
-import {getAuth, GoogleAuthProvider} from 'firebase/auth'
+import { getAuth, GoogleAuthProvider } from "firebase/auth";
+
+const apiKey = import.meta.env.VITE_FIREBASE_APIKEY;
 
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_APIKEY,
+  apiKey,
   authDomain: "interviewiq-b9520.firebaseapp.com",
   projectId: "interviewiq-b9520",
   storageBucket: "interviewiq-b9520.firebasestorage.app",
   messagingSenderId: "920424210740",
-  appId: "1:920424210740:web:a153ea847ca2d3d4ce0561"
+  appId: "1:920424210740:web:a153ea847ca2d3d4ce0561",
 };
 
-const app = initializeApp(firebaseConfig);
+let auth = null;
+let provider = null;
 
-// auth ko enable kar rhe hai yaaha pe
+// Guard initialization so the landing page still renders cleanly when
+// VITE_FIREBASE_APIKEY is not yet configured in the environment.
+if (apiKey) {
+  const app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  provider = new GoogleAuthProvider();
+}
 
-const auth = getAuth(app);
-
-const provider = new GoogleAuthProvider()
-
-export {auth , provider}
+export { auth, provider };
