@@ -3,7 +3,7 @@ import { VscRobot } from "react-icons/vsc";
 import { IoSparkles } from "react-icons/io5";
 import { motion } from "motion/react";
 import { FcGoogle } from "react-icons/fc";
-import { linkWithCredential, signInWithPopup } from "firebase/auth";
+import { signInWithPopup } from "firebase/auth";
 import { auth, provider } from "../utils/firebase";
 import { serverUrl } from "../App";
 import axios from "axios";
@@ -18,12 +18,15 @@ function Auth({ isModel = false }) {
   const handleGoogleAuth = async () => {
     try {
       const response = await signInWithPopup(auth, provider);
-      let User = response.user;
-      let name = User.displayName;
-      let email = User.email;
+      const user = response.user;
+      const idToken = await user.getIdToken();
       const result = await axios.post(
         serverUrl + "/api/auth/google",
-        { name, email },
+        {
+          idToken,
+          name: user.displayName,
+          email: user.email,
+        },
         { withCredentials: true },
       );
       dispatch(setUserData(result.data));
@@ -41,7 +44,7 @@ function Auth({ isModel = false }) {
     <div
       className={`
       w-full 
-      ${isModel ? "py4" : "min-h-screen bg-[#f3f3f3] flex items-center justify-center px-6 py-20"}
+      ${isModel ? "py-4" : "min-h-screen bg-[#f3f3f3] flex items-center justify-center px-6 py-20"}
     `}
     >
       <motion.div
@@ -51,7 +54,7 @@ function Auth({ isModel = false }) {
         className={`
           w-full 
           ${isModel ? "max-w-md p-8 rounded-3xl" : "max-w-lg p-12 rounded-[32px]"}
-        bg-white shadow-2xl border vorder-gray-200`}
+        bg-white shadow-2xl border border-gray-200`}
       >
         <div className="flex items-center justify-center gap-3 mb-6">
           <div className="bg-black text-white p-2 rounded-lg">

@@ -1,12 +1,36 @@
 import mongoose from "mongoose";
 
-const connectDb = async () => {
-    try{
-        await mongoose.connect(process.env.MONGODB_URL)
-        console.log("DataBase Connected")
-    }catch (error) {
-        console.log(`DataBase Error ${error}`)
-    }
-}
+const cached = globalThis.__interviewIqMongoose || {
+  conn: null,
+  promise: null,
+};
+globalThis.__interviewIqMongoose = cached;
 
-export default connectDb
+const connectDb = async () => {
+  if (cached.conn && mongoose.connection.readyState === 1) {
+    return cached.conn;
+  }
+
+  const mongoUrl = process.env.MONGODB_URL;
+  if (!mongoUrl) {
+    throw new Error("MONGODB_URL environment variable is not set");
+  }
+
+  if (!cached.promise) {
+    cached.promise = mongoose
+      .connect(mongoUrl, { bufferCommands: false })
+      .then((mongooseInstance) => {
+        console.log("Database connected");
+        return mongooseInstance;
+      })
+      .catch((error) => {
+        cached.promise = null;
+        throw error;
+      });
+  }
+
+  cached.conn = await cached.promise;
+  return cached.conn;
+};
+
+export default connectDb;

@@ -1,17 +1,23 @@
-import multer from 'multer';
+import multer from "multer";
 
-const storage = multer.diskStorage({
-    destination: function(req, file , cb){
-        cb(null , "public")
-    },
-    filename:function(req,file,cb){
-        const filename = Date.now() + "-" + file.originalname;
-        cb(null, filename)
-    }
-})
+// Use in-memory storage so PDF uploads work on Vercel's read-only serverless
+// filesystem and never write unsanitized filenames to disk.
+const storage = multer.memoryStorage();
 
+const fileFilter = (req, file, cb) => {
+  const isPdfMime = file.mimetype === "application/pdf";
+  const isPdfExt = /\.pdf$/i.test(file.originalname || "");
+  if (isPdfMime && isPdfExt) {
+    cb(null, true);
+  } else {
+    const err = new Error("Only PDF files are allowed.");
+    err.status = 400;
+    cb(err, false);
+  }
+};
 
 export const upload = multer({
-    storage,
-    limits:{fileSize: 5*1024*1024}, //5mb limit
+  storage,
+  fileFilter,
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB limit
 });

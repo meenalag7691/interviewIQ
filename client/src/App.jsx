@@ -8,7 +8,9 @@ import { useDispatch } from 'react-redux'
 import { setUserData } from './redux/userSlice'
 import InterviewPages from './pages/InterviewPage'
 
-export const serverUrl = "http://localhost:8000"
+// Empty string uses same-origin `/api/*` in production (Vercel).
+// Set VITE_API_URL in local `.env` if running backend on a separate port.
+export const serverUrl = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
 function App() {
 
